@@ -1,6 +1,6 @@
 schema_version: 1
-tool_version: v2.5.1
-tool_checksums_sha256: ca1293ba633e3ebb5197134cd586979db4e0af51a37e0de0bad2884005327c15
+tool_version: v2.7.0
+tool_checksums_sha256: d41ceff7720a69381c37288a6ee652cf4c3705ba45d56a58b45a15943a34ef71
 manifest:
   modules: modules.json
   packages: packages.json
