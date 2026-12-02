@@ -73,9 +73,13 @@ func TestDefaultOverflowDoesNotWaitForCapacity(t *testing.T) {
 }
 
 func TestWaitingPoliciesRequireAdmissionTimeout(t *testing.T) {
-	for _, policy := range []OverflowPolicy{Block, SyncFallback} {
+	for _, waiting := range []struct {
+		policy OverflowPolicy
+		name   string
+	}{{Block, "block"}, {SyncFallback, "sync_fallback"}} {
+		policy := waiting.policy
 		for _, timeout := range []time.Duration{0, -time.Nanosecond} {
-			name := map[OverflowPolicy]string{Block: "block", SyncFallback: "sync_fallback"}[policy] + "/" + timeout.String()
+			name := waiting.name + "/" + timeout.String()
 			t.Run(name, func(t *testing.T) {
 				handler, err := New(&flushAdmissionSink{}, Options{Capacity: 1, Overflow: policy, AdmissionTimeout: timeout})
 				if handler != nil {
