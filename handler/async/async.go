@@ -256,11 +256,11 @@ func (handler *Handler) Handle(ctx context.Context, record slog.Record) error {
 		return ErrClosed
 	}
 	if runtime.overflow == SyncFallback {
-		return runtime.enqueueSyncFallback(deliveryCtx, handler.next, frozen, deadline)
+		return runtime.enqueueSyncFallback(deliveryCtx, handler.next, frozen, deadline) //nolint:contextcheck // deliveryCtx inherits ctx values through context.WithoutCancel; only cancellation follows the handler lifecycle by design.
 	}
 	defer runtime.unlockSubmission()
 
-	return runtime.enqueue(runtime, deliveryCtx, handler.next, frozen, deadline)
+	return runtime.enqueue(runtime, deliveryCtx, handler.next, frozen, deadline) //nolint:contextcheck // deliveryCtx inherits ctx values through context.WithoutCancel; only cancellation follows the handler lifecycle by design.
 }
 
 // WithAttrs resolves and copies bound group structure before downstream
