@@ -51,19 +51,22 @@ The secure defaults documented below are available in v2.0.0.
 replace free-form messages without evaluating discarded values. A line such as
 `logger.Info("service ready", slog.String("component", "http"))` is written
 with the message `[REDACTED]` and no `component` attribute; this is
-deliberate. Pick the constructor by the output you expect:
+deliberate. Time and level remain. Pick the constructor by the output you
+expect:
 
 | Constructor | Message | Attributes and groups | Use for |
 | --- | --- | --- | --- |
 | `New`, `JSON`, `Text` | replaced with `[REDACTED]` | omitted, values never resolved | logs that may carry untrusted data |
-| `TrustedNew`, `TrustedJSON`, `TrustedText` | kept, up to 1,024 bytes | kept, within the record limits | messages and attributes the application classified as safe |
+| `TrustedNew`, `TrustedJSON`, `TrustedText` | kept; a message over 1,024 bytes drops the record | kept, within the record limits | messages and attributes the application classified as safe |
 | `redact.New` with `PreserveTrustedAttributes` and `Rules` | kept only with `PreserveTrustedMessage` | kept, rule matches replaced | trusted data with known sensitive keys |
 | `slog.New` with a standard handler | kept | kept | plain `log/slog` behavior, no omission |
- Time and level
-remain. Use `TrustedNew`, `TrustedJSON`, or `TrustedText` only for explicitly
-classified, bounded application data; trusted messages are limited to 1,024
-bytes. Custom options, handlers with previously bound attributes, output
-callbacks, and I/O remain application-owned collaborators.
+
+Use `TrustedNew`, `TrustedJSON`, or `TrustedText` only for explicitly
+classified, bounded application data. A trusted message longer than 1,024
+bytes is not truncated: `Handle` returns `redact.ErrTrustedMessageTooLong` and
+the record is dropped, which `slog` call sites do not report. Custom options,
+handlers with previously bound attributes, output callbacks, and I/O remain
+application-owned collaborators.
 
 ## V2 quick start
 

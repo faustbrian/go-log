@@ -26,7 +26,7 @@ found. The baseline has 18 missing field/interface-member comments.
 | `handler/capture` | Unbounded test retention, shared reset/buffer, resolved groups versus opaque objects, assertions that may emit fixture values. |
 | `handler/rotate` | Trusted directory ownership, checked leaf identities, oversized/partial writes, nontransactional rotation/reopen, sync/close lifetime. |
 | `otel` | Existing context correlation only, total budget including inserted IDs, duplicate keys, no provider/exporter/SDK lifecycle. |
-| `handler/contextattrs` | Context-carried attributes copied at `With`, appended after record attributes, total budget including appended attributes, placement before redaction. |
+| `handler/contextattrs` | Context-carried attributes copied at `With`, appended after record attributes within the total budget and omitted rather than failing the record when over it, placement before redaction. |
 
 All tests were audited for the boundaries they protect, rather than changed
 uniformly. Two fuzz targets exercise selective structural redaction and

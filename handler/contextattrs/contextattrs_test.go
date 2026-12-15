@@ -135,25 +135,33 @@ func TestHandlerKeepsBoundAttrsAndGroups(t *testing.T) {
 	capture.AssertAttr(t, sink, "http.request_id", "r-1")
 }
 
-func TestHandlerEnforcesCombinedRecordLimit(t *testing.T) {
+func TestHandlerDeliversRecordWithoutContextAttrsOverCombinedLimit(t *testing.T) {
 	t.Parallel()
 
 	sink := capture.New()
 	handler := newHandler(t, sink)
 	ctx := contextattrs.With(context.Background(), slog.String("request_id", "r-1"), slog.String("tenant", "acme"))
 
-	exact := recordWith(log.MaxRecordAttributes - 2)
-	if err := handler.Handle(ctx, exact); err != nil {
+	if err := handler.Handle(ctx, recordWith(log.MaxRecordAttributes-2)); err != nil {
 		t.Fatalf("record at the combined limit: %v", err)
 	}
-	over := recordWith(log.MaxRecordAttributes - 1)
-	if err := handler.Handle(ctx, over); !errors.Is(err, log.ErrRecordLimit) {
-		t.Fatalf("record over the combined limit error = %v; want ErrRecordLimit", err)
+	if got := lastRecord(t, sink).NumAttrs(); got != log.MaxRecordAttributes {
+		t.Fatalf("record at the limit has %d attrs, want %d with context attrs", got, log.MaxRecordAttributes)
 	}
-	capture.AssertCount(t, sink, 1)
+	if err := handler.Handle(ctx, recordWith(log.MaxRecordAttributes-1)); err != nil {
+		t.Fatalf("record over the combined limit error = %v; want delivery without context attrs", err)
+	}
+	over := lastRecord(t, sink)
+	if got := over.NumAttrs(); got != log.MaxRecordAttributes-1 {
+		t.Fatalf("over-limit record has %d attrs, want only its own %d", got, log.MaxRecordAttributes-1)
+	}
+	if err := handler.Handle(ctx, recordWith(log.MaxRecordAttributes+1)); !errors.Is(err, log.ErrRecordLimit) {
+		t.Fatalf("record over the limit on its own error = %v; want ErrRecordLimit", err)
+	}
+	capture.AssertCount(t, sink, 2)
 }
 
-func TestOversizedContextAttrsAreReportedNotDropped(t *testing.T) {
+func TestOversizedContextAttrsAreOmittedNotFatal(t *testing.T) {
 	t.Parallel()
 
 	attrs := make([]slog.Attr, log.MaxRecordAttributes+1)
@@ -167,10 +175,12 @@ func TestOversizedContextAttrsAreReportedNotDropped(t *testing.T) {
 	ctx = contextattrs.With(ctx, slog.String("later", "x"))
 
 	sink := capture.New()
-	if err := newHandler(t, sink).Handle(ctx, recordWith(0)); !errors.Is(err, log.ErrRecordLimit) {
-		t.Fatalf("Handle() error = %v; want ErrRecordLimit", err)
+	if err := newHandler(t, sink).Handle(ctx, recordWith(1)); err != nil {
+		t.Fatalf("Handle() error = %v; want delivery without context attrs", err)
 	}
-	capture.AssertCount(t, sink, 0)
+	if got := attrKeys(lastRecord(t, sink)); len(got) != 1 || got[0] != "field" {
+		t.Fatalf("attrs = %q, want only the record's own", got)
+	}
 }
 
 func TestDerivedHandlerLimitsDisableHandling(t *testing.T) {
