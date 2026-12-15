@@ -115,6 +115,18 @@
           "coverage_required": true,
           "build_required": true,
           "build_tags": []
+        },
+        {
+          "module_directory": ".",
+          "directory": "handler/contextattrs",
+          "name": "contextattrs",
+          "import_path": "github.com/faustbrian/go-log/v2/handler/contextattrs",
+          "kind": "public",
+          "production": true,
+          "executable": true,
+          "coverage_required": true,
+          "build_required": true,
+          "build_tags": []
         }
       ],
       "purpose": "`log` is a production-oriented toolkit built on Go's standard `log/slog` types. Applications keep accepting and passing `*slog.Logger`; this module adds small handlers for composition, redaction, sampling, bounded delivery, test capture, local rotation, and OpenTelemetry correlation.",
@@ -172,7 +184,8 @@
           "github.com/faustbrian/go-log/v2/handler/rotate": "Use for permission-enforced local file rotation when platform log streams are unavailable.",
           "github.com/faustbrian/go-log/v2/handler/sample": "Use for explicit every-N or deterministic key-based sampling with observable counters.",
           "github.com/faustbrian/go-log/v2/handler/stack": "Use for synchronous fan-out with inclusive per-handler level routing.",
-          "github.com/faustbrian/go-log/v2/otel": "Use to add OpenTelemetry trace and span correlation from a standard context without initializing a provider."
+          "github.com/faustbrian/go-log/v2/otel": "Use to add OpenTelemetry trace and span correlation from a standard context without initializing a provider.",
+          "github.com/faustbrian/go-log/v2/handler/contextattrs": "Use to carry request-scoped attributes in a context and append them to records before redaction."
         },
         "lifecycle_status": "active",
         "maturity": "stable",

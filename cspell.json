@@ -454,6 +454,7 @@
     "xorshift",
     "yaronf",
     "zeroized",
-    "zxinggo"
+    "zxinggo",
+    "contextattrs"
   ]
 }

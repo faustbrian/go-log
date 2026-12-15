@@ -109,6 +109,18 @@
       "coverage_required": true,
       "build_required": true,
       "build_tags": []
+    },
+    {
+      "module_directory": ".",
+      "directory": "handler/contextattrs",
+      "name": "contextattrs",
+      "import_path": "github.com/faustbrian/go-log/v2/handler/contextattrs",
+      "kind": "public",
+      "production": true,
+      "executable": true,
+      "coverage_required": true,
+      "build_required": true,
+      "build_tags": []
     }
   ]
 }

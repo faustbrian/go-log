@@ -169,3 +169,18 @@ func removeTime(_ []string, attr slog.Attr) slog.Attr {
 
 	return attr
 }
+
+func Example_contextAttributes() {
+	logger, err := log.TrustedNew(
+		slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{ReplaceAttr: removeTime}),
+		log.ContextAttrs(),
+	)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	ctx := log.WithContextAttrs(context.Background(), slog.String("request_id", "r-42"))
+
+	logger.InfoContext(ctx, "request handled", slog.Int("status", 200))
+	// Output: {"level":"INFO","msg":"request handled","status":200,"request_id":"r-42"}
+}

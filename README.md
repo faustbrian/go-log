@@ -48,11 +48,25 @@ go get github.com/faustbrian/go-log/v2@v2
 The secure defaults documented below are available in v2.0.0.
 
 `New`, `JSON`, and `Text` omit caller attributes and group identifiers and
-replace free-form messages without evaluating discarded values. Time and level
-remain. Use `TrustedNew`, `TrustedJSON`, or `TrustedText` only for explicitly
-classified, bounded application data; trusted messages are limited to 1,024
-bytes. Custom options, handlers with previously bound attributes, output
-callbacks, and I/O remain application-owned collaborators.
+replace free-form messages without evaluating discarded values. A line such as
+`logger.Info("service ready", slog.String("component", "http"))` is written
+with the message `[REDACTED]` and no `component` attribute; this is
+deliberate. Time and level remain. Pick the constructor by the output you
+expect:
+
+| Constructor | Message | Attributes and groups | Use for |
+| --- | --- | --- | --- |
+| `New`, `JSON`, `Text` | replaced with `[REDACTED]` | omitted, values never resolved | logs that may carry untrusted data |
+| `TrustedNew`, `TrustedJSON`, `TrustedText` | kept; a message over 1,024 bytes drops the record | kept, within the record limits | messages and attributes the application classified as safe |
+| `redact.New` with `PreserveTrustedAttributes` and `Rules` | kept only with `PreserveTrustedMessage` | kept, rule matches replaced | trusted data with known sensitive keys |
+| `slog.New` with a standard handler | kept | kept | plain `log/slog` behavior, no omission |
+
+Use `TrustedNew`, `TrustedJSON`, or `TrustedText` only for explicitly
+classified, bounded application data. A trusted message longer than 1,024
+bytes is not truncated: `Handle` returns `redact.ErrTrustedMessageTooLong` and
+the record is dropped, which `slog` call sites do not report. Custom options,
+handlers with previously bound attributes, output callbacks, and I/O remain
+application-owned collaborators.
 
 ## V2 quick start
 
@@ -94,6 +108,7 @@ func RunWorker(logger *slog.Logger) error {
 | --- | --- |
 | root | Standard logger constructors and ordered handler options |
 | `handler/stack` | Synchronous fan-out and inclusive per-sink level routes |
+| `handler/contextattrs` | Request-scoped attributes carried in `context.Context` |
 | `handler/redact` | Structural key and path redaction before value evaluation |
 | `handler/sample` | Concurrent every-N and stable key-based sampling |
 | `handler/async` | Bounded delivery with explicit overflow and shutdown |
@@ -129,12 +144,23 @@ Handler order changes guarantees. A typical service pipeline is:
 
 ```text
 slog.Logger
+  -> context attributes
   -> trace correlation
   -> structural redaction
   -> sampling
   -> bounded async delivery
   -> stack routing
   -> standard JSON/text handlers
+```
+
+Put context attributes before redaction, so redaction sees them like any
+record attribute; `log.New(sink, log.ContextAttrs())` does this, and the
+attributes reach the record only through the `Context` logging methods:
+
+```go
+logger, err := log.TrustedNew(sink, log.ContextAttrs())
+ctx = log.WithContextAttrs(ctx, slog.String("request_id", requestID))
+logger.InfoContext(ctx, "request handled")
 ```
 
 Put redaction before every sink that can observe values. Put correlation before
