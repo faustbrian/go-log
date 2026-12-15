@@ -14,6 +14,15 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Add `handler/contextattrs`, whose `With` stores request-scoped attributes
+  in a `context.Context` and whose `Handler` appends them to every record
+  handled with that context, plus the root `WithContextAttrs` and
+  `ContextAttrs` option. The option sits outside the root privacy owner, so
+  `New` still omits the appended attributes and redaction rules still see
+  them.
+
 ### Changed
 
 - Replace copied repository verification tooling with the released

@@ -12,10 +12,12 @@
 package log
 
 import (
+	"context"
 	"errors"
 	"io"
 	"log/slog"
 
+	"github.com/faustbrian/go-log/v2/handler/contextattrs"
 	"github.com/faustbrian/go-log/v2/handler/redact"
 	"github.com/faustbrian/go-log/v2/internal/slogrecord"
 )
@@ -116,6 +118,25 @@ func WithAttrs(attrs ...slog.Attr) Option {
 func WithGroup(name string) Option {
 	return func(handler slog.Handler) (slog.Handler, error) {
 		return handler.WithGroup(name), nil
+	}
+}
+
+// WithContextAttrs returns a child of ctx carrying attrs, after any already
+// carried, for loggers built with the ContextAttrs option. Pass the result to
+// the logger's Context methods, such as InfoContext. ctx must be non-nil; see
+// contextattrs.With for copying and limit behavior.
+func WithContextAttrs(ctx context.Context, attrs ...slog.Attr) context.Context {
+	return contextattrs.With(ctx, attrs...)
+}
+
+// ContextAttrs returns an option that appends the attributes carried by
+// WithContextAttrs to every record. New and TrustedNew apply options outside
+// their privacy owner, so the appended attributes pass through it like record
+// attributes: New omits them and TrustedNew keeps them. Records handled with a
+// context carrying no attributes are unchanged.
+func ContextAttrs() Option {
+	return func(handler slog.Handler) (slog.Handler, error) {
+		return contextattrs.New(handler)
 	}
 }
 
