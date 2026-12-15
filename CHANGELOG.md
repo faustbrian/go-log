@@ -4,15 +4,7 @@ All notable user-visible changes to this project are documented here. The
 format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 2.0.3 - 2026-10-22
-
-### Changed
-
-- Publish the current source and documentation with a fresh immutable tag.
-- Build with Go 1.27.3 to address GO-2026-6809 in `crypto/x509`.
-  Consumers should use Go 1.27.3 or newer.
-
-## [Unreleased]
+## 2.1.0 - 2026-12-15
 
 ### Added
 
@@ -22,6 +14,16 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `ContextAttrs` option. The option sits outside the root privacy owner, so
   `New` still omits the appended attributes and redaction rules still see
   them.
+
+## 2.0.3 - 2026-10-22
+
+### Changed
+
+- Publish the current source and documentation with a fresh immutable tag.
+- Build with Go 1.27.3 to address GO-2026-6809 in `crypto/x509`.
+  Consumers should use Go 1.27.3 or newer.
+
+## [Unreleased]
 
 ### Changed
 
