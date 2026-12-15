@@ -87,8 +87,11 @@ func TestAttrsReturnsIndependentCopy(t *testing.T) {
 
 	ctx := contextattrs.With(context.Background(), slog.Group("request", slog.String("id", "r-1")))
 	attrs := contextattrs.Attrs(ctx)
+	if len(attrs) != 1 {
+		t.Fatalf("Attrs() = %v, want one attr", attrs)
+	}
 	attrs[0].Key = "changed"
-	if got := contextattrs.Attrs(ctx); got[0].Key != "request" {
+	if got := contextattrs.Attrs(ctx); len(got) != 1 || got[0].Key != "request" {
 		t.Fatalf("Attrs aliased stored data: %v", got)
 	}
 	if contextattrs.Attrs(context.Background()) != nil {
