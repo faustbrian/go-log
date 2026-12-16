@@ -2,6 +2,48 @@
   "schema_version": 2,
   "entries": [
     {
+      "rule_id": "context/no-background",
+      "path": "handler/async/async.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "b2e53bd80e475c355a2b8135e5b141f05728ca250db7f709ca6541e7a1cf201d",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "handler/async/async.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "d051c73981e48b0cb0fd42065956dd0d3fd4899e83f08d12da53cee3f84be32f",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "handler/async/async.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "02840ab31d4e2a13a1534f7bf95d93af72612253df88d338eb1476ae7e587baf",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "handler/async/async.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "4193d85af39f7e5d7cbf0e14d7369182ccf5a0050bac18d9077fb75adae617ab",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "handler/async/async.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "5531cdc620add861b39d3d8c003a06f42524672b1bc9093eb7589b5d22c3c02b",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "handler/async/async.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "5b7af83fabf51c877036c14e236c62062003b22df42dfca4f84e18b78e710dc1",
+      "count": 1
+    },
+    {
       "rule_id": "nil-flow",
       "path": "handler/rotate/rotate_test.go",
       "message_key": "nil-method-call",
