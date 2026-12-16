@@ -108,7 +108,7 @@ type atomicStats struct {
 
 type delivery struct {
 	sequence uint64
-	ctx      context.Context
+	ctx      context.Context //glippy:ignore-line context/no-stored-context -- a queued record carries its detached request context until the worker delivers it
 	next     slog.Handler
 	record   slog.Record
 }
@@ -140,7 +140,7 @@ type runtime struct {
 	shutdown         sync.Once
 	closing          chan struct{}
 	workerDone       chan struct{}
-	delivery         context.Context
+	delivery         context.Context //glippy:ignore-line context/no-stored-context -- the handler owns this lifetime context and cancels it on Close
 	cancel           context.CancelFunc
 	fallbackMu       sync.Mutex
 	fallbacks        int
@@ -180,7 +180,7 @@ func New(next slog.Handler, options Options) (*Handler, error) {
 	if options.AdmissionTimeout < 0 || ((options.Overflow == Block || options.Overflow == SyncFallback) && options.AdmissionTimeout == 0) {
 		return nil, ErrInvalidAdmissionTimeout
 	}
-	deliveryCtx, cancel := context.WithCancel(context.Background())
+	deliveryCtx, cancel := context.WithCancel(context.Background()) //glippy:ignore-line context/no-background -- the async handler owns its delivery lifetime and cancels it on Close
 	rt := &runtime{
 		queue:            make(chan delivery, options.Capacity),
 		submitMu:         make(chan struct{}, 1),
@@ -231,7 +231,7 @@ func (handler *Handler) Handle(ctx context.Context, record slog.Record) error {
 	if err != nil {
 		return err
 	}
-	deliveryCtx := deliveryContext{Context: context.WithoutCancel(ctx), lifecycle: handler.runtime.delivery}
+	deliveryCtx := deliveryContext{Context: context.WithoutCancel(ctx), lifecycle: handler.runtime.delivery} //glippy:ignore-line context/no-background -- a queued record keeps the caller's values but must outlive the caller's cancellation until the handler delivers it
 	runtime := handler.runtime
 	var deadline <-chan time.Time
 	if runtime.overflow == Block || runtime.overflow == SyncFallback {
@@ -596,8 +596,8 @@ func (runtime *runtime) wait(ctx context.Context, target uint64) error {
 }
 
 type deliveryContext struct {
-	context.Context
-	lifecycle context.Context
+	context.Context                 //glippy:ignore-line context/no-stored-context -- deliveryContext is a context implementation that layers the handler lifetime over the record's values
+	lifecycle       context.Context //glippy:ignore-line context/no-stored-context -- deliveryContext is a context implementation that layers the handler lifetime over the record's values
 }
 
 func (ctx deliveryContext) Done() <-chan struct{} { return ctx.lifecycle.Done() }
