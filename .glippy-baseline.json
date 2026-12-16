@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "nil-flow",
+      "path": "handler/rotate/rotate_test.go",
+      "message_key": "nil-method-call",
+      "source_fingerprint": "cdb9a06cb14b2f04e8aa3acde5eed1b9de98de5507057a68ec7ab08e2cdba9c0",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "handler/rotate/rotate_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "3547dbe34c72e85defc1ad0cd87dd85478f260f03f0ba934f5a6057dd8246ad1",
+      "count": 2
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "handler/rotate/rotate_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "389e2d1589580eb4ffa2a30d43a3175b503b58f5561b3f4c6a4fb7898f2d94c3",
+      "count": 3
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "handler/rotate/rotate_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "eeb92c1df13f2d4bf7ef12160d8bfbf5b713bfd05237041c7d5f3806f38efda0",
+      "count": 1
+    }
+  ]
+}
