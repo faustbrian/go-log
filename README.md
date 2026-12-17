@@ -19,10 +19,6 @@ drivers.
 The published stable v2 line requires Go 1.27.0 or newer.
 See the [migration guide](docs/migration.md#from-v1-to-v2) when upgrading from v1.
 
-Shared construction, ownership, lifecycle, and composition expectations are in
-the versioned [Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md)
-and [observability family guidance](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/design-language.md#package-families-and-selection).
-
 ## Adoption entry points
 
 The root module is `github.com/faustbrian/go-log/v2` (stable).
@@ -217,11 +213,10 @@ complete guidance.
 
 ## Documentation
 
-For development, use Go 1.27.2 and `GOWORK=off go test ./...`. Bounded
-`make check`/`make ci` retain the OTel dependency boundary and selected async
-lifecycle race; base-free checks run fuzz seeds/corpus, not active campaigns.
-See [contributing](CONTRIBUTING.md#verification) for focused fuzzing and explicit
-`make check-full`/release qualification.
+For development, use Go 1.27.2 and `GOWORK=off go test ./...`. Run
+`scripts/check.sh` for the same checks CI runs; CI also keeps the OTel
+dependency boundary. See [contributing](CONTRIBUTING.md#verification) for
+focused fuzzing.
 
 Use the [documentation index](docs/README.md) for adoption, architecture,
 operations, recipes, compatibility, and migration guidance. For project help,
